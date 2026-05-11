@@ -1,3 +1,68 @@
+# PrismQuark 数字商场
+
+本项目是2026年长三角聚劲科创大赛“未来极客专赛”24小时黑客松的参赛作品。荣获最具商业潜力奖。团队成员为来自复旦大学的闫哲，王明明，张玮，和来自上海纽约大学的王小枣。
+
+本项目是一个在 3D Gaussian Splatting 渲染之上构建的 **VR 商品交互与空间分析运营平台**。通过收集用户在 VR 空间中的行为，以直观的热力图和 3D 可视化方式帮助 B 端运营人员分析商品交互效果。
+
+本项目基于开源库 [mkkellogg/GaussianSplats3D](https://github.com/mkkellogg/GaussianSplats3D) 构建，在此基础上开发了两个主要的前端页面，充分利用了高性能 Three.js 渲染和 WebXR 支持能力：
+
+### `index.html` (VR 商品交互客户端)
+
+这是面向 C 端用户的 VR 查看器。它利用原生代码库的 `GaussianSplats3D.Viewer`（配合 `WebXRMode.VR`）来渲染出极高质量的商品（或场景）的 `.ksplat` 3D 高斯模型，并构建了一个融合的 Three.js 场景，从而可以放置商品并追踪用户互动。
+该页面利用并扩展了 WebXR 控制器功能，能够捕捉用户在 VR 里的移动轨迹（Tracks）、抓取物品的区域停留事件（Dwells），以及创建 3D 评论框。所有用户的交互遥测数据都会实时发送至后端 API 服务器。
+
+### `admin.html` (B 端智能运营控制台)
+
+这是面向 B 端运营的管理面板。它通过后端获取 `index.html` 生成的遥测数据，一方面以 2D 数据看板的形式提供区域驻留时长、漏斗转化、AI 操作总结和意图摘要分析；另一方面它复用原开源库的 `GaussianSplats3D.Viewer` 在 3D 空间中实例化展示页面，并直接在 3D 模型空间中叠加绘制用户活动的轨迹线和交互停留点。这使得运营人员能够拥有“上帝视角”直观了解用户是如何在三维空间中探索的。
+
+---
+
+## 鸣谢 (Credits)
+
+本项目核心的 3D Gaussian Splats WebGL 渲染实现（包括自定义八叉树截取、WASM 以及部分 GPU 加速的 splat 排序等功能）直接继承自开源项目 **[mkkellogg/GaussianSplats3D](https://github.com/mkkellogg/GaussianSplats3D)**，特此鸣谢该作者的出色工作。项目依赖于该框架对加载模型格式、交互及渲染核心处理的杰出支持。
+
+---
+
+## 运行方法
+
+1. **环境准备与安装依赖**：
+   定位到项目根目录并运行：
+
+   ```bash
+   npm install
+   ```
+
+2. **启动本地服务器**：
+   项目利用本地服务搭建了接受前后端遥测信息的 API：
+
+   ```bash
+   npm run start
+   ```
+
+   _(或者运行 `node util/server.js` 启动后端服务)_
+
+3. **构建工程并在浏览器中查看**：
+   由于本系统利用了构建系统，运行最新修改的代码请先进行编译：
+
+   ```bash
+   npm run build
+   ```
+
+   _(Windows 用户如遇系统兼容错误可以使用 `npm run build-windows`)_
+
+   构建完成和开启服务后端后，可以通过浏览器访问业务模块页面（默认端口 8080）：
+
+   - **VR 商品交互端（客户端）**：[http://127.0.0.1:8080/demo/index.html](http://127.0.0.1:8080/demo/index.html) （建议连接 VR 头显或使用 WebXR 模拟器进行体验）
+   - **B 端智能运营控制台 (后台端)**：[http://127.0.0.1:8080/demo/admin.html](http://127.0.0.1:8080/demo/admin.html)
+
+_(提示：运行 3D 高斯场景需要确保在对应的路径 `demo/assets/data/` 目录下放置了如 `shmall.ksplat` 的模型文件数据)_
+
+<br>
+<br>
+
+<details>
+<summary>点击展开原代码库 (mkkellogg/GaussianSplats3D) 的原始 README 信息</summary>
+
 # 3D Gaussian splatting for Three.js
 
 Three.js-based implemetation of a renderer for [3D Gaussian Splatting for Real-Time Radiance Field Rendering](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/), a technique for generating 3D scenes from 2D images. Their project is CUDA-based and needs to run natively on your machine, but I wanted to build a viewer that was accessible via the web.
@@ -6,7 +71,10 @@ The 3D scenes are stored in a format similar to point clouds and can be viewed, 
 
 When I started, web-based viewers were already available -- A WebGL-based viewer from [antimatter15](https://github.com/antimatter15/splat) and a WebGPU viewer from [cvlab-epfl](https://github.com/cvlab-epfl/gaussian-splatting-web) -- However no Three.js version existed. I used those versions as a starting point for my initial implementation, but as of now this project contains all my own code.
 
-:warning:  As many of you have noticed, this repo is no longer in active development. It was more of a side project and I don't currently have anywhere near enough bandwidth to devote meaningful development time to it. I recommend checking out [Spark](https://github.com/sparkjsdev/spark) as an alternative -- it is very much in active development by the talented folks at [World Labs](https://www.worldlabs.ai/) and the open-source community, and contains a bunch of advanced features and capabilities.
+:warning: As many of you have noticed, this repo is no longer in active development. It was more of a side project and I don't currently have anywhere near enough bandwidth to devote meaningful development time to it. I recommend checking out [Spark](https://github.com/sparkjsdev/spark) as an alternative -- it is very much in active development by the talented folks at [World Labs](https://www.worldlabs.ai/) and the open-source community, and contains a bunch of advanced features and capabilities.
+
+</details>
+
 <br>
 <br>
 ## Highlights
@@ -20,9 +88,9 @@ When I started, web-based viewers were already available -- A WebGL-based viewer
 - Built-in WebXR support
 - Supports 1st and 2nd degree spherical harmonics for view-dependent effects
 - Focus on optimization:
-    - Splats culled prior to sorting & rendering using a custom octree
-    - WASM splat sort: Implemented in C++ using WASM SIMD instructions
-    - Partially GPU accelerated splat sort: Uses transform feedback to pre-calculate splat distances
+  - Splats culled prior to sorting & rendering using a custom octree
+  - WASM splat sort: Implemented in C++ using WASM SIMD instructions
+  - Partially GPU accelerated splat sort: Uses transform feedback to pre-calculate splat distances
 
 ## Tips
 
@@ -31,7 +99,6 @@ When I started, web-based viewers were already available -- A WebGL-based viewer
 - Scenes with large dimensions or high splat density will cause issues with the default settings. For those scenes, you can try a couple of things:
   - Set the viewer parameter `integerBasedSort` to `false` to force a slower, floating-point based splat sort.
   - Experiment with a larger value for viewer parameter `splatSortDistanceMapPrecision`, to adjust the precision for the distance map in the splat sort. Larger precision values will result in reduced performance, but often can alleviate visual artifacts that arise when the precision is too low.
-
 
 ## Known issues
 
@@ -45,33 +112,40 @@ When I started, web-based viewers were already available -- A WebGL-based viewer
 
 Currently there are limits on the number of splats that can be rendered, and those limits depend mainly on the degree of spherical harmonics desired. Those limits are:
 
-| Spherical harmonics degree | Max splat count
-| --- | ---
-| `0` | ~ 16,000,000
-| `1` | ~ 11,000,000
-| `2` | ~ 8,000,000
+| Spherical harmonics degree | Max splat count |
+| -------------------------- | --------------- |
+| `0`                        | ~ 16,000,000    |
+| `1`                        | ~ 11,000,000    |
+| `2`                        | ~ 8,000,000     |
 
 Future work will include optimizing how splat data is packed into data textures, which will help increase these limits.
 
 ## Future work
+
 This is still very much a work in progress! There are several things that still need to be done:
-  - Improve the way splat data is packed into data textures
-  - Continue optimizing CPU-based splat sort - maybe try an incremental sort of some kind?
-  - Support very large scenes (streaming sections & LOD)
+
+- Improve the way splat data is packed into data textures
+- Continue optimizing CPU-based splat sort - maybe try an incremental sort of some kind?
+- Support very large scenes (streaming sections & LOD)
 
 ## Online demo
+
 [https://projects.markkellogg.org/threejs/demo_gaussian_splats_3d.php](https://projects.markkellogg.org/threejs/demo_gaussian_splats_3d.php)
 
 ## Controls
+
 Mouse
+
 - Left click to set the focal point
 - Left click and drag to orbit around the focal point
 - Right click and drag to pan the camera and focal point
-  
+
 Keyboard
+
 - `C` Toggles the mesh cursor, showing the intersection point of a mouse-projected ray and the splat mesh
 
 - `I` Toggles an info panel that displays debugging info:
+
   - Camera position
   - Camera focal point/look-at point
   - Camera up vector
@@ -98,32 +172,45 @@ Keyboard
 <br>
 
 ## Building from source and running locally
+
 Navigate to the code directory and run
+
 ```
 npm install
 ```
+
 Next run the build. For Linux & Mac OS systems run:
+
 ```
 npm run build
 ```
+
 For Windows I have added a Windows-compatible version of the build command:
+
 ```
 npm run build-windows
 ```
+
 To view the demo scenes locally run
+
 ```
 npm run demo
 ```
-The demo will be accessible locally at [http://127.0.0.1:8080/index.html](http://127.0.0.1:8080/index.html). You will need to download the data for the demo scenes and extract them into 
+
+The demo will be accessible locally at [http://127.0.0.1:8080/index.html](http://127.0.0.1:8080/index.html). You will need to download the data for the demo scenes and extract them into
+
 ```
 <code directory>/build/demo/assets/data
 ```
+
 The demo scene data is available here: [https://projects.markkellogg.org/downloads/gaussian_splat_data.zip](https://projects.markkellogg.org/downloads/gaussian_splat_data.zip)
 <br>
 <br>
 
 ## Installing as an NPM package
+
 If you don't want to build the library from source, it is also available as an NPM package. The NPM package does not come with the source code or demos that are available in the source repository. To install, run the following command:
+
 ```
 npm install @mkkellogg/gaussian-splats-3d
 ```
@@ -135,68 +222,73 @@ npm install @mkkellogg/gaussian-splats-3d
 To run the built-in viewer:
 
 ```javascript
-import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
+import * as GaussianSplats3D from "@mkkellogg/gaussian-splats-3d";
 
 const viewer = new GaussianSplats3D.Viewer({
-    'cameraUp': [0, -1, -0.6],
-    'initialCameraPosition': [-1, -4, 6],
-    'initialCameraLookAt': [0, 4, 0]
+  cameraUp: [0, -1, -0.6],
+  initialCameraPosition: [-1, -4, 6],
+  initialCameraLookAt: [0, 4, 0],
 });
-viewer.addSplatScene('<path to .ply, .ksplat, or .splat file>', {
-    'splatAlphaRemovalThreshold': 5,
-    'showLoadingUI': true,
-    'position': [0, 1, 0],
-    'rotation': [0, 0, 0, 1],
-    'scale': [1.5, 1.5, 1.5]
-})
-.then(() => {
+viewer
+  .addSplatScene("<path to .ply, .ksplat, or .splat file>", {
+    splatAlphaRemovalThreshold: 5,
+    showLoadingUI: true,
+    position: [0, 1, 0],
+    rotation: [0, 0, 0, 1],
+    scale: [1.5, 1.5, 1.5],
+  })
+  .then(() => {
     viewer.start();
-});
-
+  });
 ```
+
 Viewer parameters
 <br>
 
-| Parameter | Purpose
-| --- | ---
-| `cameraUp` | The natural 'up' vector for viewing the scene (only has an effect when used with orbit controls and when the viewer uses its own camera). Serves as the axis around which the camera will orbit, and is used to determine the scene's orientation relative to the camera.
-| `initialCameraPosition` | The camera's initial position (only used when the viewer uses its own camera).
-| `initialCameraLookAt` | The initial focal point of the camera and center of the camera's orbit (only used when the viewer uses its own camera).
+| Parameter               | Purpose                                                                                                                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cameraUp`              | The natural 'up' vector for viewing the scene (only has an effect when used with orbit controls and when the viewer uses its own camera). Serves as the axis around which the camera will orbit, and is used to determine the scene's orientation relative to the camera. |
+| `initialCameraPosition` | The camera's initial position (only used when the viewer uses its own camera).                                                                                                                                                                                            |
+| `initialCameraLookAt`   | The initial focal point of the camera and center of the camera's orbit (only used when the viewer uses its own camera).                                                                                                                                                   |
+
 <br>
 
 Parameters for `addSplatScene()`
 <br>
 
-| Parameter | Purpose
-| --- | ---
-| `format` | Force the loader to assume the specified file format when loading a splat scene. This is useful when loading from a URL where there is no file extension. Valid values are defined in the `SceneFormat` enum: `Ply`, `Splat`, and `KSplat`.
-| `splatAlphaRemovalThreshold` | Tells `addSplatScene()` to ignore any splats with an alpha less than the specified value (valid range: 0 - 255). Defaults to `1`.
-| `showLoadingUI` | Displays a loading spinner and/or loading progress bar while the scene is loading.  Defaults to `true`.
-| `position` | Position of the scene, acts as an offset from its default position. Defaults to `[0, 0, 0]`.
-| `rotation` | Rotation of the scene represented as a quaternion, defaults to `[0, 0, 0, 1]` (identity quaternion).
-| `scale` | Scene's scale, defaults to `[1, 1, 1]`.
-| `progressiveLoad` | Progressively load the scene's splat data and allow the scene to be rendered and viewed as the splats are loaded. Option is only valid for `addSplatScene()`, and not for `addSplatScenes()`.
+| Parameter                    | Purpose                                                                                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`                     | Force the loader to assume the specified file format when loading a splat scene. This is useful when loading from a URL where there is no file extension. Valid values are defined in the `SceneFormat` enum: `Ply`, `Splat`, and `KSplat`. |
+| `splatAlphaRemovalThreshold` | Tells `addSplatScene()` to ignore any splats with an alpha less than the specified value (valid range: 0 - 255). Defaults to `1`.                                                                                                           |
+| `showLoadingUI`              | Displays a loading spinner and/or loading progress bar while the scene is loading. Defaults to `true`.                                                                                                                                      |
+| `position`                   | Position of the scene, acts as an offset from its default position. Defaults to `[0, 0, 0]`.                                                                                                                                                |
+| `rotation`                   | Rotation of the scene represented as a quaternion, defaults to `[0, 0, 0, 1]` (identity quaternion).                                                                                                                                        |
+| `scale`                      | Scene's scale, defaults to `[1, 1, 1]`.                                                                                                                                                                                                     |
+| `progressiveLoad`            | Progressively load the scene's splat data and allow the scene to be rendered and viewed as the splats are loaded. Option is only valid for `addSplatScene()`, and not for `addSplatScenes()`.                                               |
 
 <br>
 
 `Viewer` can also load multiple scenes simultaneously with the `addSplatScenes()` function:
-```javascript
-import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
 
-viewer.addSplatScenes([{
-        'path': '<path to first .ply, .ksplat, or .splat file>',
-        'splatAlphaRemovalThreshold': 20
+```javascript
+import * as GaussianSplats3D from "@mkkellogg/gaussian-splats-3d";
+
+viewer
+  .addSplatScenes([
+    {
+      path: "<path to first .ply, .ksplat, or .splat file>",
+      splatAlphaRemovalThreshold: 20,
     },
     {
-        'path': '<path to second .ply, .ksplat, or .splat file>',
-        'rotation': [-0.14724434, -0.0761755, 0.1410657, 0.976020],
-        'scale': [1.5, 1.5, 1.5],
-        'position': [-3, -2, -3.2]
-    }
-])
-.then(() => {
+      path: "<path to second .ply, .ksplat, or .splat file>",
+      rotation: [-0.14724434, -0.0761755, 0.1410657, 0.97602],
+      scale: [1.5, 1.5, 1.5],
+      position: [-3, -2, -3.2],
+    },
+  ])
+  .then(() => {
     viewer.start();
-});
+  });
 ```
 
 The `addSplatScene()` and `addSplatScenes()` methods will accept the original `.ply` files, standard `.splat` files, and my custom `.ksplat` files.
@@ -204,24 +296,28 @@ The `addSplatScene()` and `addSplatScenes()` methods will accept the original `.
 <br>
 
 ### Integrating THREE.js scenes
+
 You can integrate your own Three.js scene into the viewer if you want rendering to be handled for you. Just pass a Three.js scene object as the `threeScene` parameter to the constructor:
+
 ```javascript
-import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
-import * as THREE from 'three';
+import * as GaussianSplats3D from "@mkkellogg/gaussian-splats-3d";
+import * as THREE from "three";
 
 const threeScene = new THREE.Scene();
-const boxColor = 0xBBBBBB;
+const boxColor = 0xbbbbbb;
 const boxGeometry = new THREE.BoxGeometry(2, 2, 2);
-const boxMesh = new THREE.Mesh(boxGeometry, new THREE.MeshBasicMaterial({'color': boxColor}));
+const boxMesh = new THREE.Mesh(
+  boxGeometry,
+  new THREE.MeshBasicMaterial({ color: boxColor }),
+);
 boxMesh.position.set(3, 2, 2);
 threeScene.add(boxMesh);
 
 const viewer = new GaussianSplats3D.Viewer({
-    'threeScene': threeScene,
+  threeScene: threeScene,
 });
-viewer.addSplatScene('<path to .ply, .ksplat, or .splat file>')
-.then(() => {
-    viewer.start();
+viewer.addSplatScene("<path to .ply, .ksplat, or .splat file>").then(() => {
+  viewer.start();
 });
 ```
 
@@ -229,6 +325,7 @@ Currently this will only work for objects that write to the depth buffer (e.g. s
 <br>
 
 A "drop-in" mode for the viewer is also supported. The `DropInViewer` class encapsulates `Viewer` and can be added to a Three.js scene like any other renderable:
+
 ```javascript
 import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
 import * as THREE from 'three';
@@ -251,9 +348,11 @@ viewer.addSplatScenes([{
 threeScene.add(viewer);
 
 ```
+
 <br>
 
 ### Advanced options
+
 The viewer allows for various levels of customization via constructor parameters. You can control when its `update()` and `render()` methods are called by passing `false` for the `selfDrivenMode` parameter and then calling those methods whenever/wherever you decide is appropriate. You can also use your own camera controls, as well as an your own instance of a Three.js `Renderer` or `Camera` The sample below shows all of these options:
 
 ```javascript
@@ -307,14 +406,17 @@ viewer.addSplatScene('<path to .ply, .ksplat, or .splat file>')
     requestAnimationFrame(update);
 });
 ```
+
 Since `selfDrivenMode` is false, it is up to the developer to call the `update()` and `render()` methods on the `Viewer` class:
+
 ```javascript
 function update() {
-    requestAnimationFrame(update);
-    viewer.update();
-    viewer.render();
+  requestAnimationFrame(update);
+  viewer.update();
+  viewer.render();
 }
 ```
+
 Advanced `Viewer` parameters
 <br>
 | Parameter | Purpose
@@ -335,7 +437,7 @@ Advanced `Viewer` parameters
 | `webXRSessionInit` | Tells the viewer to build a WebXR session with some options. Defaults with {}. For more details : https://developer.mozilla.org/en-US/docs/Web/API/XRSystem/requestSession#options
 | `renderMode` | Controls when the viewer renders the scene. Valid values are defined in the `RenderMode` enum: `Always`, `OnChange`, and `Never`. Defaults to `Always`.
 | `sceneRevealMode` | Controls the fade-in effect used when the scene is loaded. Valid values are defined in the `SceneRevealMode` enum: `Default`, `Gradual`, and `Instant`. `Default` results in a nice, slow fade-in effect for progressively loaded scenes, and a fast fade-in for non progressively loaded scenes. `Gradual` will force a slow fade-in for all scenes. `Instant` will force all loaded scene data to be immediately visible.
-| `antialiased` |  When true, will perform additional steps during rendering to address artifacts caused by the rendering of gaussians at substantially different resolutions than that at which they were rendered during training. This will only work correctly for models that were trained using a process that utilizes this compensation calculation. For more details: https://github.com/nerfstudio-project/gsplat/pull/117, https://github.com/graphdeco-inria/gaussian-splatting/issues/294#issuecomment-1772688093
+| `antialiased` | When true, will perform additional steps during rendering to address artifacts caused by the rendering of gaussians at substantially different resolutions than that at which they were rendered during training. This will only work correctly for models that were trained using a process that utilizes this compensation calculation. For more details: https://github.com/nerfstudio-project/gsplat/pull/117, https://github.com/graphdeco-inria/gaussian-splatting/issues/294#issuecomment-1772688093
 | `kernel2DSize` | A constant added to the size of the 2D screen-space gaussian kernel used in rendering splats. Default value is 0.3.
 | `focalAdjustment` | Hacky, non-scientific parameter for tweaking focal length related calculations. For scenes with very small gaussians & small details, increasing this value can help improve visual quality. Default value is 1.0.
 | `logLevel` | Verbosity of the console logging. Defaults to `GaussianSplats3D.LogLevel.None`.
@@ -349,27 +451,33 @@ Advanced `Viewer` parameters
 <br>
 
 ### Creating KSPLAT files
+
 To convert a `.ply` or `.splat` file into the stripped-down and compressed `.ksplat` format, there are several options. The easiest method is to use the UI in the main demo page at [http://127.0.0.1:8080/index.html](http://127.0.0.1:8080/index.html). If you want to run the conversion programatically, run the following in a browser:
 
 ```javascript
-import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
+import * as GaussianSplats3D from "@mkkellogg/gaussian-splats-3d";
 
 const compressionLevel = 1;
 const splatAlphaRemovalThreshold = 5; // out of 255
 const sphericalHarmonicsDegree = 1;
-GaussianSplats3D.PlyLoader.loadFromURL('<path to .ply or .splat file>',
-                                        onProgress,
-                                        progressiveLoad,
-                                        onProgressiveLoadSectionProgress,
-                                        minimumAlpha,
-                                        compressionLevel,
-                                        optimizeSplatData,
-                                        sphericalHarmonicsDegree,
-                                        headers)
-.then((splatBuffer) => {
-    GaussianSplats3D.KSplatLoader.downloadFile(splatBuffer, 'converted_file.ksplat');
+GaussianSplats3D.PlyLoader.loadFromURL(
+  "<path to .ply or .splat file>",
+  onProgress,
+  progressiveLoad,
+  onProgressiveLoadSectionProgress,
+  minimumAlpha,
+  compressionLevel,
+  optimizeSplatData,
+  sphericalHarmonicsDegree,
+  headers,
+).then((splatBuffer) => {
+  GaussianSplats3D.KSplatLoader.downloadFile(
+    splatBuffer,
+    "converted_file.ksplat",
+  );
 });
 ```
+
 Both of the above methods will prompt your browser to automatically start downloading the converted `.ksplat` file.
 
 The third option is to use the included nodejs script:
@@ -389,6 +497,7 @@ Currently supported values for `compressionLevel` are `0`, `1`, or `2`. `0` mean
 <br>
 
 ### CORS issues and SharedArrayBuffer
+
 By default, the `Viewer` class uses shared memory (via a typed array backed by a `SharedArrayBufffer`) to communicate with the web worker that sorts the splats. This mechanism presents a potential security issue that is outlined here: https://web.dev/articles/cross-origin-isolation-guide. Shared memory can be disabled by passing `false` for the `sharedMemoryForWorkers` parameter to the constructor for `Viewer`, but if you want to leave it enabled, a couple of extra CORS HTTP headers need to be present in the response from the server that is sent when loading the application. Without those headers set, you might see an error like the following in the debug console:
 
 ```
@@ -421,7 +530,7 @@ RewriteRule (.*) https://%{HTTP_HOST}%{REQUEST_URI} [R,L]
 
 #### CORS with Vite
 
-For Vite, one popular option is to install the [vite-plugin-cross-origin-isolation](https://github.com/chaosprint/vite-plugin-cross-origin-isolation) plugin via `npm` and then add the following to your `vite.config.js` file. 
+For Vite, one popular option is to install the [vite-plugin-cross-origin-isolation](https://github.com/chaosprint/vite-plugin-cross-origin-isolation) plugin via `npm` and then add the following to your `vite.config.js` file.
 
 ```javascript
 import { defineConfig } from "vite";
@@ -441,4 +550,5 @@ export default defineConfig({
   ],
 });
 ```
+
 There are other ways to configure Vite to handle this referenced in issue [#41](https://github.com/mkkellogg/GaussianSplats3D/issues/41).

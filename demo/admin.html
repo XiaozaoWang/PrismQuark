@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <title>B 端智能运营控制台</title>
+    <style>
+      :root {
+        --bg: #0a0f1a;
+        --bg2: #101829;
+        --panel: #121c31;
+        --panel2: #1a2740;
+        --line: #2a3a58;
+        --text: #edf3ff;
+        --muted: #9aa9c7;
+        --accent: #43d6ff;
+        --accent2: #7ae1ff;
+        --success: #55f5b1;
+        --warn: #ffc766;
+        --danger: #ff576f;
+        --new-user: #ff3f3f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: radial-gradient(
+            circle at 80% -10%,
+            #23365f 0%,
+            transparent 48%
+          ),
+          radial-gradient(circle at 5% 0%, #143247 0%, transparent 42%),
+          linear-gradient(180deg, var(--bg2), var(--bg));
+        color: var(--text);
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+
+      .wrap {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        letter-spacing: 0.2px;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .pill {
+        font-size: 12px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      button {
+        border: 1px solid #40567f;
+        background: linear-gradient(180deg, #24395f, #1a2b49);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 8px 12px;
+        cursor: pointer;
+        transition:
+          transform 120ms ease,
+          border-color 120ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        border-color: var(--accent2);
+      }
+
+      button.accent {
+        background: linear-gradient(180deg, #1d5d7d, #194968);
+        border-color: #2a7aa3;
+      }
+
+      button.warn {
+        background: linear-gradient(180deg, #6f2f3f, #5a2330);
+        border-color: #89495d;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .stat {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.04),
+          transparent
+        );
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+      }
+
+      .k {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .v {
+        margin-top: 3px;
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 12px;
+      }
+
+      .card {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.035),
+          rgba(255, 255, 255, 0.005)
+        );
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+      }
+
+      .card-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+
+      .title-text {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      #trackCanvas {
+        width: 100%;
+        height: 420px;
+        background: #090f1b;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+
+      #viewer3d {
+        width: 100%;
+        height: 360px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        overflow: hidden;
+        background: #060b15;
+      }
+
+      .analysis-box {
+        min-height: 132px;
+        white-space: pre-line;
+        line-height: 1.55;
+        font-size: 13px;
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .list {
+        max-height: 250px;
+        overflow: auto;
+        font-size: 13px;
+      }
+
+      .row {
+        padding: 7px;
+        border-bottom: 1px solid var(--line);
+        line-height: 1.45;
+      }
+
+      .row.active {
+        background: rgba(67, 214, 255, 0.14);
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 12px;
+      }
+
+      .legend .item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .swatch {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+      }
+
+      .detail {
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.2);
+        font-size: 13px;
+        line-height: 1.5;
+        min-height: 96px;
+      }
+
+      @media (max-width: 1080px) {
+        .stats {
+          grid-template-columns: repeat(3, 1fr);
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .split {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./lib/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top">
+        <h1>B 端智能运营控制台</h1>
+        <span class="pill">数据源: /api/events</span>
+        <button id="refresh">刷新</button>
+        <button id="newTrack" class="accent">新添轨迹（新用户）</button>
+        <button id="reset" class="warn">重置轨迹（删除历史）</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="k">会话数</div>
+          <div id="s-sessions" class="v">0</div>
+        </div>
+        <div class="stat">
+          <div class="k">轨迹点</div>
+          <div id="s-tracks" class="v">0</div>
+        </div>
+        <div class="stat">
+          <div class="k">停留点</div>
+          <div id="s-dwells" class="v">0</div>
+        </div>
+        <div class="stat">
+          <div class="k">评论 / 反馈</div>
+          <div id="s-comments" class="v">0</div>
+        </div>
+        <div class="stat">
+          <div class="k">投放点位</div>
+          <div id="s-placements" class="v">0</div>
+        </div>
+        <div class="stat">
+          <div class="k">总事件</div>
+          <div id="s-events" class="v">0</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-title">
+            <div class="title-text">轨迹平面图（可点击停留点查看对应评论）</div>
+            <div class="legend">
+              <div class="item">
+                <span class="swatch" style="background: #8ea1c9"></span
+                ><span class="muted">历史轨迹</span>
+              </div>
+              <div class="item">
+                <span class="swatch" style="background: #ff3f3f"></span
+                ><span class="muted">新用户轨迹</span>
+              </div>
+              <div class="item">
+                <span class="swatch" style="background: #ffd166"></span
+                ><span class="muted">停留点</span>
+              </div>
+            </div>
+          </div>
+          <canvas id="trackCanvas" width="920" height="420"></canvas>
+          <div id="dwellDetail" class="detail muted">
+            点击轨迹图中的黄色停留点，可查看该停留点与评论/反馈的对应关系。
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <div class="title-text">AI 分析与智能投放</div>
+            <span class="muted">结论实时更新</span>
+          </div>
+          <div class="btn-row">
+            <button id="aiBehavior" class="accent">AI 行为模式分析</button>
+            <button id="aiIntent">AI 购买意图分析</button>
+            <button id="aiOps">AI 运营建议分析</button>
+            <button id="deploy" class="accent">一键投放广告和数字人导购</button>
+          </div>
+          <div id="analysis" class="analysis-box muted">
+            点击上方 AI 按钮生成具体结论。
+          </div>
+
+          <div class="card-title" style="margin-top: 10px">
+            <div class="title-text">3D 轨迹与投放复刻</div>
+            <span class="muted"
+              >左键旋转 / 右键平移 /
+              滚轮缩放，静止后自动旋转；蓝立方=广告，绿立方=数字人导购</span
+            >
+          </div>
+          <div id="viewer3d"></div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <div class="card-title">
+            <div class="title-text">评论 / 反馈流</div>
+            <span class="muted">最近 50 条</span>
+          </div>
+          <div id="commentList" class="list muted">暂无评论</div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <div class="title-text">最近事件</div>
+            <span class="muted">最近 60 条</span>
+          </div>
+          <div id="eventList" class="list muted">暂无事件</div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import * as THREE from "three";
+
+      const REFRESH_MS = 1500;
+      const NEW_TRACK_COLOR = "#ff3f3f";
+
+      let allEvents = [];
+      let selectedDwellIndex = -1;
+      let dwellClickTargets = [];
+      let newTrackStartTs = null;
+      let placements = [];
+
+      const el = {
+        sessions: document.getElementById("s-sessions"),
+        tracks: document.getElementById("s-tracks"),
+        dwells: document.getElementById("s-dwells"),
+        comments: document.getElementById("s-comments"),
+        placements: document.getElementById("s-placements"),
+        events: document.getElementById("s-events"),
+        analysis: document.getElementById("analysis"),
+        commentList: document.getElementById("commentList"),
+        eventList: document.getElementById("eventList"),
+        canvas: document.getElementById("trackCanvas"),
+        dwellDetail: document.getElementById("dwellDetail"),
+        viewer3d: document.getElementById("viewer3d"),
+      };
+
+      const ctx = el.canvas.getContext("2d");
+
+      const threeState = {
+        scene: null,
+        camera: null,
+        renderer: null,
+        worldGroup: null,
+        axisHelper: null,
+        baseGrid: null,
+      };
+
+      function tsOf(e) {
+        return e.clientTimestamp || e.serverTimestamp || 0;
+      }
+
+      function distance3(a, b) {
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dz = a.z - b.z;
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function extractTracks(events) {
+        return events
+          .filter((e) => e.eventType === "track" && e.position)
+          .map((e) => ({
+            ...e,
+            _ts: tsOf(e),
+          }))
+          .sort((a, b) => a._ts - b._ts);
+      }
+
+      function extractCommentsAndFeedback(events) {
+        return events
+          .filter(
+            (e) =>
+              e.eventType === "comment" || e.eventType === "product_feedback",
+          )
+          .map((e) => ({ ...e, _ts: tsOf(e) }))
+          .sort((a, b) => b._ts - a._ts);
+      }
+
+      function extractDwells(trackEvents) {
+        const out = [];
+        if (trackEvents.length < 3) return out;
+
+        const maxMovePerStep = 0.35;
+        const minPoints = 3;
+
+        let start = 0;
+        for (let i = 1; i < trackEvents.length; i++) {
+          const move = distance3(
+            trackEvents[i - 1].position,
+            trackEvents[i].position,
+          );
+          const staying = move <= maxMovePerStep;
+          if (!staying || i === trackEvents.length - 1) {
+            const end = staying && i === trackEvents.length - 1 ? i : i - 1;
+            const count = end - start + 1;
+            if (count >= minPoints) {
+              let sx = 0;
+              let sy = 0;
+              let sz = 0;
+              for (let k = start; k <= end; k++) {
+                sx += trackEvents[k].position.x;
+                sy += trackEvents[k].position.y;
+                sz += trackEvents[k].position.z;
+              }
+              out.push({
+                index: out.length,
+                center: { x: sx / count, y: sy / count, z: sz / count },
+                startTs: trackEvents[start]._ts,
+                endTs: trackEvents[end]._ts,
+                dwellMs: Math.max(
+                  0,
+                  trackEvents[end]._ts - trackEvents[start]._ts,
+                ),
+                count,
+              });
+            }
+            start = i;
+          }
+        }
+        return out;
+      }
+
+      function matchDwellToComment(dwell, comments) {
+        if (!comments.length) return null;
+        let best = null;
+        let bestScore = Infinity;
+        for (const c of comments) {
+          const dt = Math.abs(c._ts - dwell.endTs);
+          let spacePenalty = 0;
+          if (c.position) {
+            spacePenalty = distance3(dwell.center, c.position) * 1000;
+          }
+          const score = dt + spacePenalty;
+          if (score < bestScore) {
+            bestScore = score;
+            best = c;
+          }
+        }
+        return best;
+      }
+
+      function computeStats(events, tracks, comments, dwells) {
+        const sessions = [
+          ...new Set(events.map((e) => e.sessionId).filter(Boolean)),
+        ];
+        return {
+          sessions: sessions.length,
+          tracks: tracks.length,
+          comments: comments.length,
+          events: events.length,
+          dwells: dwells.length,
+        };
+      }
+
+      function splitTracksByNewUserMarker(tracks) {
+        if (!newTrackStartTs) {
+          return { historical: tracks, current: [] };
+        }
+        const historical = tracks.filter((t) => t._ts < newTrackStartTs);
+        const current = tracks.filter((t) => t._ts >= newTrackStartTs);
+        return { historical, current };
+      }
+
+      function getBoundsFromTracks(tracks) {
+        if (!tracks.length) {
+          return { minX: -1, maxX: 1, minZ: -1, maxZ: 1 };
+        }
+        const xs = tracks.map((e) => e.position.x);
+        const zs = tracks.map((e) => e.position.z);
+        let minX = Math.min(...xs);
+        let maxX = Math.max(...xs);
+        let minZ = Math.min(...zs);
+        let maxZ = Math.max(...zs);
+        if (minX === maxX) {
+          minX -= 1;
+          maxX += 1;
+        }
+        if (minZ === maxZ) {
+          minZ -= 1;
+          maxZ += 1;
+        }
+        return { minX, maxX, minZ, maxZ };
+      }
+
+      function drawTracks2D(tracks, dwells, matchedComments) {
+        ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
+        ctx.fillStyle = "#090f1b";
+        ctx.fillRect(0, 0, el.canvas.width, el.canvas.height);
+
+        if (!tracks.length) {
+          ctx.fillStyle = "#8aa0c9";
+          ctx.font = "16px Segoe UI";
+          ctx.fillText("暂无轨迹数据（进入 VR 移动后会显示）", 20, 30);
+          dwellClickTargets = [];
+          return;
+        }
+
+        const { minX, maxX, minZ, maxZ } = getBoundsFromTracks(tracks);
+        const pad = 30;
+        const w = el.canvas.width - pad * 2;
+        const h = el.canvas.height - pad * 2;
+
+        const project = (p) => {
+          const nx = (p.x - minX) / (maxX - minX);
+          const nz = (p.z - minZ) / (maxZ - minZ);
+          return {
+            x: pad + nx * w,
+            y: pad + (1 - nz) * h,
+          };
+        };
+
+        const split = splitTracksByNewUserMarker(tracks);
+
+        const drawLine = (arr, color, width) => {
+          if (arr.length < 2) return;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          for (let i = 0; i < arr.length; i++) {
+            const p = project(arr[i].position);
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        };
+
+        drawLine(split.historical, "rgba(154, 169, 199, 0.65)", 2);
+        drawLine(split.current, NEW_TRACK_COLOR, 5);
+
+        const allForFacing =
+          split.current.length > 1 ? split.current : split.historical;
+        if (allForFacing.length > 1) {
+          const a = allForFacing[allForFacing.length - 2].position;
+          const b = allForFacing[allForFacing.length - 1].position;
+          const p = project(b);
+          const vx = b.x - a.x;
+          const vz = b.z - a.z;
+          const len = Math.hypot(vx, vz);
+          if (len > 1e-5) {
+            const ux = vx / len;
+            const uz = vz / len;
+            ctx.strokeStyle = "#43d6ff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x + ux * 22, p.y - uz * 22);
+            ctx.stroke();
+          }
+        }
+
+        dwellClickTargets = [];
+        for (let i = 0; i < dwells.length; i++) {
+          const d = dwells[i];
+          const p = project(d.center);
+          const active = i === selectedDwellIndex;
+          ctx.fillStyle = active ? "#ffdb4d" : "#ffd166";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, active ? 7 : 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (matchedComments[i]) {
+            ctx.strokeStyle = "rgba(85,245,177,0.8)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+
+          dwellClickTargets.push({
+            index: i,
+            x: p.x,
+            y: p.y,
+            r: 10,
+          });
+        }
+      }
+
+      function renderLists(events, comments, matchedComments) {
+        const c = comments.slice(0, 50);
+        if (!c.length) {
+          el.commentList.innerHTML = "暂无评论或反馈";
+        } else {
+          el.commentList.innerHTML = c
+            .map((e) => {
+              const time = new Date(e._ts).toLocaleTimeString();
+              const text = e.comment || e.feedback || e.eventType;
+              return `<div class="row"><b>${time}</b> [${
+                e.sessionId || "unknown"
+              }] ${text}</div>`;
+            })
+            .join("");
+        }
+
+        const recent = events.slice(-60).reverse();
+        if (!recent.length) {
+          el.eventList.innerHTML = "暂无事件";
+        } else {
+          el.eventList.innerHTML = recent
+            .map((e) => {
+              const time = new Date(tsOf(e)).toLocaleTimeString();
+              return `<div class="row">${time} [${e.sessionId || "unknown"}] ${
+                e.eventType
+              }</div>`;
+            })
+            .join("");
+        }
+      }
+
+      function renderDwellDetail(dwells, matchedComments) {
+        if (selectedDwellIndex < 0 || selectedDwellIndex >= dwells.length) {
+          el.dwellDetail.classList.add("muted");
+          el.dwellDetail.textContent =
+            "点击轨迹图中的黄色停留点，可查看该停留点与评论/反馈的对应关系。";
+          return;
+        }
+
+        const d = dwells[selectedDwellIndex];
+        const match = matchedComments[selectedDwellIndex];
+        const start = new Date(d.startTs).toLocaleTimeString();
+        const end = new Date(d.endTs).toLocaleTimeString();
+        const dwellSec = (d.dwellMs / 1000).toFixed(1);
+
+        let detail = `停留点 #${selectedDwellIndex + 1}\n`;
+        detail += `位置: (${d.center.x.toFixed(2)}, ${d.center.y.toFixed(
+          2,
+        )}, ${d.center.z.toFixed(2)})\n`;
+        detail += `停留时段: ${start} - ${end} (${dwellSec}s)\n`;
+        detail += `采样点数: ${d.count}\n`;
+
+        if (match) {
+          const text = match.comment || match.feedback || match.eventType;
+          detail += `对应评论/反馈: ${text} (${new Date(
+            match._ts,
+          ).toLocaleTimeString()})`;
+        } else {
+          detail += "对应评论/反馈: 未匹配到（用户可能仅停留未反馈）";
+        }
+
+        el.dwellDetail.classList.remove("muted");
+        el.dwellDetail.textContent = detail;
+      }
+
+      function totalDistance(tracks) {
+        let d = 0;
+        for (let i = 1; i < tracks.length; i++) {
+          d += distance3(tracks[i - 1].position, tracks[i].position);
+        }
+        return d;
+      }
+
+      function buildAIBehaviorSummary(events, tracks, comments, dwells) {
+        if (!events.length)
+          return "暂无数据。进入 VR 并移动后，点击此按钮生成行为分析。";
+
+        const sessions = [
+          ...new Set(events.map((e) => e.sessionId).filter(Boolean)),
+        ].length;
+        const distance = totalDistance(tracks);
+        const avgDwellSec = dwells.length
+          ? dwells.reduce((s, d) => s + d.dwellMs, 0) / 1000 / dwells.length
+          : 0;
+        const maxDwell = dwells.length
+          ? Math.max(...dwells.map((d) => d.dwellMs / 1000))
+          : 0;
+        const interactionRate = tracks.length
+          ? comments.length / tracks.length
+          : 0;
+
+        const depthLabel =
+          tracks.length > 120
+            ? "高深度探索"
+            : tracks.length > 45
+            ? "中深度探索"
+            : "浅层浏览";
+        const engagementLabel =
+          interactionRate > 0.06
+            ? "高互动"
+            : interactionRate > 0.02
+            ? "中互动"
+            : "低互动";
+
+        return [
+          `行为模式总览`,
+          `- 样本规模：${sessions} 个会话，${tracks.length} 个轨迹采样点。`,
+          `- 运动强度：累计位移约 ${distance.toFixed(
+            1,
+          )}m，属于 ${depthLabel}。`,
+          `- 停留特征：识别到 ${
+            dwells.length
+          } 个停留点，平均停留 ${avgDwellSec.toFixed(
+            1,
+          )}s，最长停留 ${maxDwell.toFixed(1)}s。`,
+          `- 互动活跃度：评论/反馈 ${comments.length} 条，互动率 ${(
+            interactionRate * 100
+          ).toFixed(2)}%，判定为 ${engagementLabel}。`,
+          `- 具体结论：当前用户倾向在少数热点区域反复停留，建议优先优化热点区域的内容密度和转化组件。`,
+        ].join("\n");
+      }
+
+      function buildAIIntentSummary(tracks, comments, dwells) {
+        if (!tracks.length) return "暂无数据。";
+        const distance = totalDistance(tracks);
+        const hasFeedback = comments.some(
+          (c) => c.eventType === "product_feedback",
+        );
+        const focusLevel =
+          dwells.length >= 4
+            ? "强焦点型"
+            : dwells.length >= 2
+            ? "中焦点型"
+            : "弱焦点型";
+        const roamType = distance > 45 ? "目标导向" : "探索导向";
+
+        return [
+          `购买意图与偏好推断`,
+          `- 路径类型：${roamType}（位移 ${distance.toFixed(1)}m）。`,
+          `- 空间焦点：${focusLevel}（停留点数量 ${dwells.length}）。`,
+          `- 反馈信号：${
+            hasFeedback ? "出现显式反馈行为" : "暂无显式反馈行为"
+          }。`,
+          `- 具体结论：用户更可能对停留时间最长的前 2 个区域存在明确兴趣，可在该区域加入更强 CTA（限时优惠/试穿入口）。`,
+        ].join("\n");
+      }
+
+      function buildAIOpsSummary(dwells) {
+        if (!dwells.length) return "暂无停留点，无法生成精准投放策略。";
+        const sorted = dwells.slice().sort((a, b) => b.dwellMs - a.dwellMs);
+        const top = sorted.slice(0, 3);
+        const lines = top.map(
+          (d, idx) =>
+            `  ${idx + 1}) (${d.center.x.toFixed(2)}, ${d.center.y.toFixed(
+              2,
+            )}, ${d.center.z.toFixed(2)})，停留 ${(d.dwellMs / 1000).toFixed(
+              1,
+            )}s`,
+        );
+
+        return [
+          `运营投放建议（可直接执行）`,
+          `- 推荐在以下热点进行广告位与数字人投放：`,
+          ...lines,
+          `- 广告类型建议：热点 1 投品牌促销，热点 2 投新品推荐，热点 3 投会员权益。`,
+          `- 数字人话术建议：聚焦“你刚刚看了很久的区域，我可以带你看同类爆款”。`,
+          `- 具体结论：投放应采用“热点高密度 + 边缘低密度”策略，避免平均铺量导致预算浪费。`,
+        ].join("\n");
+      }
+
+      function randomPick(arr, count) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = copy[i];
+          copy[i] = copy[j];
+          copy[j] = t;
+        }
+        return copy.slice(0, count);
+      }
+
+      function deployPlacements(dwells) {
+        if (!dwells.length) {
+          el.analysis.textContent =
+            "未识别到停留点，暂无法投放。请先采集更多轨迹。";
+          return;
+        }
+
+        const picks = randomPick(dwells, Math.min(6, dwells.length));
+        const adTexts = ["限时折扣广告位", "品牌主推广告位", "会员专享广告位"];
+        const guideTexts = [
+          "数字人导购-新品",
+          "数字人导购-爆款",
+          "数字人导购-试穿引导",
+        ];
+
+        placements = picks.map((d, idx) => {
+          const isGuide = idx % 2 === 1;
+          return {
+            id: `placement-${Date.now()}-${idx}`,
+            type: isGuide ? "guide" : "ad",
+            label: isGuide
+              ? guideTexts[idx % guideTexts.length]
+              : adTexts[idx % adTexts.length],
+            position: {
+              x: d.center.x + (Math.random() - 0.5) * 0.6,
+              y: d.center.y + 0.2,
+              z: d.center.z + (Math.random() - 0.5) * 0.6,
+            },
+            basedOnDwell: d.index,
+          };
+        });
+
+        el.analysis.textContent = [
+          "已完成智能投放：",
+          `- 投放总数：${placements.length}`,
+          `- 广告位：${placements.filter((p) => p.type === "ad").length}`,
+          `- 数字人导购：${
+            placements.filter((p) => p.type === "guide").length
+          }`,
+          "- 点位已在 3D 复刻器中显示（蓝色=广告，绿色=数字人）。",
+        ].join("\n");
+
+        render3D(allEvents);
+        el.placements.textContent = String(placements.length);
+      }
+
+      function setup3DViewer() {
+        const width = el.viewer3d.clientWidth;
+        const height = el.viewer3d.clientHeight;
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(
+          58,
+          width / height,
+          0.1,
+          1000,
+        );
+        camera.position.set(0, 12, 18);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true,
+        });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(window.devicePixelRatio || 1);
+        el.viewer3d.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+        const dl = new THREE.DirectionalLight(0xffffff, 0.65);
+        dl.position.set(8, 14, 6);
+        scene.add(dl);
+
+        const grid = new THREE.GridHelper(40, 20, 0x3a4a6d, 0x25324d);
+        scene.add(grid);
+        const axis = new THREE.AxesHelper(5);
+        scene.add(axis);
+
+        const worldGroup = new THREE.Group();
+        scene.add(worldGroup);
+
+        threeState.scene = scene;
+        threeState.camera = camera;
+        threeState.renderer = renderer;
+        threeState.worldGroup = worldGroup;
+        threeState.baseGrid = grid;
+        threeState.axisHelper = axis;
+
+        const controls = {
+          target: new THREE.Vector3(0, 0, 0),
+          radius: 22,
+          azimuth: 0,
+          polar: 1.05,
+          isPointerDown: false,
+          isPanning: false,
+          lastX: 0,
+          lastY: 0,
+          lastInteractTs: 0,
+          autoRotateSpeed: 0.0023,
+          resumeDelayMs: 1800,
+          pointerId: null,
+        };
+
+        const toEye = new THREE.Vector3()
+          .copy(camera.position)
+          .sub(controls.target);
+        controls.radius = Math.max(4, toEye.length());
+        controls.azimuth = Math.atan2(toEye.x, toEye.z);
+        controls.polar = Math.acos(clamp(toEye.y / controls.radius, -1, 1));
+
+        const worldUp = new THREE.Vector3(0, 1, 0);
+        const viewDir = new THREE.Vector3();
+        const camRight = new THREE.Vector3();
+
+        const applyCameraFromOrbit = () => {
+          const sinP = Math.sin(controls.polar);
+          camera.position.set(
+            controls.target.x +
+              controls.radius * sinP * Math.sin(controls.azimuth),
+            controls.target.y + controls.radius * Math.cos(controls.polar),
+            controls.target.z +
+              controls.radius * sinP * Math.cos(controls.azimuth),
+          );
+          camera.lookAt(controls.target);
+        };
+
+        const markInteraction = () => {
+          controls.lastInteractTs = performance.now();
+        };
+
+        const canvas = renderer.domElement;
+        canvas.style.touchAction = "none";
+        canvas.addEventListener("contextmenu", (event) => {
+          event.preventDefault();
+        });
+
+        canvas.addEventListener("pointerdown", (event) => {
+          controls.isPointerDown = true;
+          controls.isPanning = event.button === 1 || event.button === 2;
+          controls.lastX = event.clientX;
+          controls.lastY = event.clientY;
+          controls.pointerId = event.pointerId;
+          canvas.setPointerCapture(event.pointerId);
+          markInteraction();
+        });
+
+        canvas.addEventListener("pointermove", (event) => {
+          if (!controls.isPointerDown) return;
+          const dx = event.clientX - controls.lastX;
+          const dy = event.clientY - controls.lastY;
+          controls.lastX = event.clientX;
+          controls.lastY = event.clientY;
+
+          if (controls.isPanning) {
+            camera.getWorldDirection(viewDir);
+            camRight.crossVectors(viewDir, worldUp).normalize();
+            const panScale = controls.radius * 0.0022;
+            controls.target.addScaledVector(camRight, -dx * panScale);
+            controls.target.addScaledVector(worldUp, dy * panScale);
+          } else {
+            controls.azimuth -= dx * 0.005;
+            controls.polar = clamp(
+              controls.polar + dy * 0.0045,
+              0.12,
+              Math.PI - 0.12,
+            );
+          }
+
+          markInteraction();
+          applyCameraFromOrbit();
+        });
+
+        const onPointerUp = (event) => {
+          if (controls.pointerId !== null) {
+            try {
+              canvas.releasePointerCapture(controls.pointerId);
+            } catch (_e) {
+              // no-op
+            }
+          }
+          controls.isPointerDown = false;
+          controls.pointerId = null;
+          markInteraction();
+        };
+
+        canvas.addEventListener("pointerup", onPointerUp);
+        canvas.addEventListener("pointercancel", onPointerUp);
+        canvas.addEventListener(
+          "wheel",
+          (event) => {
+            event.preventDefault();
+            const zoomFactor = 1 + event.deltaY * 0.0014;
+            controls.radius = clamp(controls.radius * zoomFactor, 3.5, 120);
+            markInteraction();
+            applyCameraFromOrbit();
+          },
+          { passive: false },
+        );
+
+        applyCameraFromOrbit();
+
+        const animate = () => {
+          requestAnimationFrame(animate);
+          const idle =
+            !controls.isPointerDown &&
+            performance.now() - controls.lastInteractTs >
+              controls.resumeDelayMs;
+          if (idle) {
+            controls.azimuth += controls.autoRotateSpeed;
+            applyCameraFromOrbit();
+          }
+          renderer.render(scene, camera);
+        };
+        animate();
+
+        window.addEventListener("resize", () => {
+          const w = el.viewer3d.clientWidth;
+          const h = el.viewer3d.clientHeight;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        });
+      }
+
+      function clearGroup(group) {
+        while (group.children.length) {
+          group.remove(group.children[0]);
+        }
+      }
+
+      function render3D(events) {
+        if (!threeState.worldGroup) return;
+        clearGroup(threeState.worldGroup);
+
+        const tracks = extractTracks(events);
+        if (!tracks.length) return;
+
+        const split = splitTracksByNewUserMarker(tracks);
+
+        const addTrackLine = (arr, color, width = 2) => {
+          if (arr.length < 2) return;
+          const points = arr.map(
+            (t) => new THREE.Vector3(t.position.x, t.position.y, t.position.z),
+          );
+          const geom = new THREE.BufferGeometry().setFromPoints(points);
+          const mat = new THREE.LineBasicMaterial({ color, linewidth: width });
+          const line = new THREE.Line(geom, mat);
+          threeState.worldGroup.add(line);
+        };
+
+        addTrackLine(split.historical, 0x98aac8, 2);
+        addTrackLine(split.current, 0xff3f3f, 4);
+
+        const dwells = extractDwells(tracks);
+        for (const d of dwells) {
+          const m = new THREE.Mesh(
+            new THREE.SphereGeometry(0.13, 14, 12),
+            new THREE.MeshPhongMaterial({ color: 0xffd166 }),
+          );
+          m.position.set(d.center.x, d.center.y, d.center.z);
+          threeState.worldGroup.add(m);
+        }
+
+        for (const p of placements) {
+          const isGuide = p.type === "guide";
+          const box = new THREE.Mesh(
+            new THREE.BoxGeometry(0.35, 0.35, 0.35),
+            new THREE.MeshPhongMaterial({
+              color: isGuide ? 0x55f5b1 : 0x43d6ff,
+            }),
+          );
+          box.position.set(p.position.x, p.position.y, p.position.z);
+          threeState.worldGroup.add(box);
+        }
+      }
+
+      async function loadData() {
+        const res = await fetch("/api/events");
+        const json = await res.json();
+        const events = Array.isArray(json.events) ? json.events : [];
+        allEvents = events;
+
+        const tracks = extractTracks(events);
+        const comments = extractCommentsAndFeedback(events);
+        const dwells = extractDwells(tracks);
+        const matched = dwells.map((d) => matchDwellToComment(d, comments));
+
+        const stats = computeStats(events, tracks, comments, dwells);
+        el.sessions.textContent = String(stats.sessions);
+        el.tracks.textContent = String(stats.tracks);
+        el.comments.textContent = String(stats.comments);
+        el.events.textContent = String(stats.events);
+        el.dwells.textContent = String(stats.dwells);
+        el.placements.textContent = String(placements.length);
+
+        drawTracks2D(tracks, dwells, matched);
+        renderLists(events, comments, matched);
+        renderDwellDetail(dwells, matched);
+        render3D(events);
+      }
+
+      async function resetData() {
+        await fetch("/api/events/reset", { method: "POST" });
+        selectedDwellIndex = -1;
+        newTrackStartTs = null;
+        placements = [];
+        await loadData();
+        el.analysis.textContent = "历史轨迹已清空，正在等待新轨迹数据。";
+      }
+
+      function startNewTrack() {
+        newTrackStartTs = Date.now();
+        selectedDwellIndex = -1;
+        el.analysis.textContent =
+          "已开始记录新用户轨迹。新的轨迹段将以粗红线显示。";
+      }
+
+      el.canvas.addEventListener("click", (event) => {
+        const rect = el.canvas.getBoundingClientRect();
+        const scaleX = el.canvas.width / rect.width;
+        const scaleY = el.canvas.height / rect.height;
+        const cx = (event.clientX - rect.left) * scaleX;
+        const cy = (event.clientY - rect.top) * scaleY;
+
+        let best = -1;
+        let bestD = Infinity;
+        for (const t of dwellClickTargets) {
+          const dx = cx - t.x;
+          const dy = cy - t.y;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d <= t.r && d < bestD) {
+            best = t.index;
+            bestD = d;
+          }
+        }
+        selectedDwellIndex = best;
+        loadData();
+      });
+
+      document.getElementById("refresh").addEventListener("click", loadData);
+      document.getElementById("reset").addEventListener("click", resetData);
+      document
+        .getElementById("newTrack")
+        .addEventListener("click", startNewTrack);
+
+      document.getElementById("aiBehavior").addEventListener("click", () => {
+        const tracks = extractTracks(allEvents);
+        const comments = extractCommentsAndFeedback(allEvents);
+        const dwells = extractDwells(tracks);
+        el.analysis.textContent = buildAIBehaviorSummary(
+          allEvents,
+          tracks,
+          comments,
+          dwells,
+        );
+      });
+
+      document.getElementById("aiIntent").addEventListener("click", () => {
+        const tracks = extractTracks(allEvents);
+        const comments = extractCommentsAndFeedback(allEvents);
+        const dwells = extractDwells(tracks);
+        el.analysis.textContent = buildAIIntentSummary(
+          tracks,
+          comments,
+          dwells,
+        );
+      });
+
+      document.getElementById("aiOps").addEventListener("click", () => {
+        const tracks = extractTracks(allEvents);
+        const dwells = extractDwells(tracks);
+        el.analysis.textContent = buildAIOpsSummary(dwells);
+      });
+
+      document.getElementById("deploy").addEventListener("click", () => {
+        const tracks = extractTracks(allEvents);
+        const dwells = extractDwells(tracks);
+        deployPlacements(dwells);
+      });
+
+      setup3DViewer();
+      loadData();
+      setInterval(loadData, REFRESH_MS);
+    </script>
+  </body>
+</html>
